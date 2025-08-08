@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SafeGarden — Enhanced</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- TensorFlow.js (for in-browser AI insights) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.12.0/dist/tf.min.js"></script>
+</head>
+<body>
+  <header class="site-header" id="header">
+    <div class="brand">
+      <h1 id="logo">🌱 SafeGarden</h1>
+      <p class="tag">Cultivate. Reflect. Protect.</p>
+    </div>
+
+    <div class="header-actions">
+      <button id="darkToggle" aria-label="Toggle dark mode">🌓</button>
+      <button id="sosConfigBtn" title="Configure SOS">⚑</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" role="navigation" aria-label="main">
+    <button data-view="garden" class="nav-btn active">Garden</button>
+    <button data-view="tools" class="nav-btn">Micro-Tools</button>
+    <button data-view="journal" class="nav-btn">Journal</button>
+    <button data-view="beacon" class="nav-btn">Beacon</button>
+    <button data-view="stigma" class="nav-btn">Stigma Wall</button>
+    <button data-view="hopebox" class="nav-btn">HopeBox</button>
+    <button data-view="insights" class="nav-btn">Insights</button>
+  </nav>
+
+  <main id="app" class="container">
+    <!-- Garden -->
+    <section id="garden" class="view active" aria-labelledby="gardenTitle">
+      <h2 id="gardenTitle">Mood Garden</h2>
+      <form id="moodForm" class="mood-form">
+        <label for="moodRange">Mood</label>
+        <div class="mood-controls">
+          <input id="moodRange" type="range" min="0" max="4" value="2" />
+          <div id="moodPreview" class="mood-preview">😐</div>
+        </div>
+        <input id="moodNote" type="text" maxlength="140" placeholder="Note (optional)" />
+        <div class="actions">
+          <button type="submit" class="btn primary">Plant Mood</button>
+          <button id="clearGarden" type="button" class="btn">Clear</button>
+          <button id="exportData" type="button" class="btn">Export</button>
+          <input id="importFile" type="file" accept=".json" style="display:none" />
+          <button id="importBtn" type="button" class="btn">Import</button>
+        </div>
+      </form>
+
+      <div class="garden-visual" id="gardenVisual"></div>
+      <div class="music-controls">
+        <label>Soundscapes: </label>
+        <select id="soundSelect">
+          <option value="none">None</option>
+          <option value="rain">Rain</option>
+          <option value="waves">Waves</option>
+          <option value="birds">Birds</option>
+          <option value="ambient">Ambient Pad</option>
+        </select>
+        <button id="playSound" class="btn">Play</button>
+        <button id="stopSound" class="btn">Stop</button>
+      </div>
+    </section>
+
+    <!-- Micro-Tools -->
+    <section id="tools" class="view" aria-labelledby="toolsTitle" hidden>
+      <h2 id="toolsTitle">Micro-Tools</h2>
+      <div class="tool-grid">
+        <article class="tool">
+          <h3>Box Breathing</h3>
+          <div class="breath-visual" id="breathVisual">🌸</div>
+          <div>
+            <button id="startBreath" class="btn">Start 2 min</button>
+            <button id="stopBreath" class="btn">Stop</button>
+            <div id="breathTimer" class="timer">00:00</div>
+          </div>
+        </article>
+
+        <article class="tool">
+          <h3>5-4-3-2-1 Grounding</h3>
+          <button id="groundStart" class="btn">Start</button>
+          <ol id="groundList" hidden></ol>
+        </article>
+
+        <article class="tool">
+          <h3>CBT Micro Prompt</h3>
+          <textarea id="cbtInput" rows="3" placeholder="Write a thought..."></textarea>
+          <button id="cbtBtn" class="btn">Reflect</button>
+          <div id="cbtResult" class="cbt-result"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Journal -->
+    <section id="journal" class="view" aria-labelledby="journalTitle" hidden>
+      <h2 id="journalTitle">Anonymous Journal</h2>
+      <form id="journalForm">
+        <textarea id="journalText" required rows="6" placeholder="Write safely..."></textarea>
+        <div class="actions">
+          <button type="submit" class="btn primary">Save</button>
+          <button id="journalClear" type="button" class="btn">Clear All</button>
+        </div>
+      </form>
+      <div id="journalList"></div>
+    </section>
+
+    <!-- Beacon -->
+    <section id="beacon" class="view" aria-labelledby="beaconTitle" hidden>
+      <h2 id="beaconTitle">Beacon — Local Support</h2>
+      <div class="beacon-controls">
+        <button id="locateBtn" class="btn">Use My Location</button>
+        <button id="sampleBtn" class="btn">Show Sample</button>
+      </div>
+      <ul id="resourceList" class="resource-list"></ul>
+    </section>
+
+    <!-- Stigma -->
+    <section id="stigma" class="view" aria-labelledby="stigmaTitle" hidden>
+      <h2 id="stigmaTitle">Stigma Wall</h2>
+      <form id="stigmaForm">
+        <input id="stigmaInput" type="text" maxlength="120" placeholder="Share a supportive thought" required />
+        <div class="actions">
+          <button type="submit" class="btn primary">Post</button>
+          <button id="stigmaClear" type="button" class="btn">Clear Wall</button>
+        </div>
+      </form>
+      <ul id="stigmaList" class="stigma-list"></ul>
+    </section>
+
+    <!-- HopeBox -->
+    <section id="hopebox" class="view" aria-labelledby="hopeboxTitle" hidden>
+      <h2 id="hopeboxTitle">HopeBox — Your Private Uplift</h2>
+      <p class="muted">Encrypts and stores items locally. Only on your device.</p>
+      <div class="hope-actions">
+        <input id="hopeText" type="text" placeholder="Add a quote or memory" />
+        <input id="hopeImage" type="file" accept="image/*" />
+        <input id="hopeAudio" type="file" accept="audio/*" />
+        <button id="addHope" class="btn primary">Add to HopeBox</button>
+      </div>
+      <div>
+        <label for="hopePass">Set/Enter passphrase (required to view)</label>
+        <input id="hopePass" type="password" placeholder="passphrase" />
+        <button id="unlockHope" class="btn">Unlock</button>
+      </div>
+      <ul id="hopeList" class="hope-list"></ul>
+    </section>
+
+    <!-- Insights -->
+    <section id="insights" class="view" aria-labelledby="insightsTitle" hidden>
+      <h2 id="insightsTitle">AI Insights (Local)</h2>
+      <p class="muted">Simple in-browser model analyzes trend from your mood entries. Private — data never leaves your device.</p>
+      <div id="insightSummary" class="insight-summary"></div>
+      <button id="trainBtn" class="btn">Run Insights</button>
+      <div id="insightChart" class="insight-chart"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <strong>SafeGarden</strong> — Not a substitute for professional help.
+    </div>
+    <div class="footer-actions">
+      <button id="crisisBtn" class="btn danger">🚨 Crisis — Immediate Help</button>
+    </div>
+  </footer>
+
+  <!-- Crisis Modal -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-content" role="document">
+      <button id="modalClose" class="modal-close" aria-label="Close">✕</button>
+      <h3>Immediate Help</h3>
+      <p>If you're in immediate danger call your local emergency number.</p>
+      <ul class="crisis-list">
+        <li><a href="tel:112">112</a></li>
+        <li><a href="tel:988">988 (US crisis line)</a></li>
+      </ul>
+      <p class="muted">Edit these numbers in the code for your country.</p>
+    </div>
+  </div>
+
+  <!-- SOS config modal (small) -->
+  <div id="sosModal" class="modal small" hidden>
+    <div class="modal-content">
+      <button class="modal-close" data-close="sos">✕</button>
+      <h3>Silent SOS</h3>
+      <p>Enter a trusted contact number (international format recommended) to enable silent SOS links.</p>
+      <input id="sosPhone" type="tel" placeholder="+911234567890" />
+      <button id="saveSos" class="btn">Save</button>
+      <p class="muted">Double-tap the header quickly to reveal SOS options.</p>
+    </div>
+  </div>
+
+  <script src="utils.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
